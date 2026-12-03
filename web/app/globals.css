@@ -1,0 +1,539 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+   Distress Watch — a monitoring console.
+   Palette: cold steel chassis, amber instrument light for "armed",
+   red kept exclusively for the alarm so it always means one thing,
+   green only for "cleared".
+--------------------------------------------------------------------------- */
+
+:root {
+  --steel-950: #0e141a;
+  --steel-900: #161e26;
+  --steel-850: #1b242d;
+  --steel-800: #212c36;
+  --steel-700: #2e3c48;
+  --steel-600: #415360;
+
+  --mist: #c9d5df;
+  --mist-dim: #8697a5;
+  --mist-faint: #5f6f7c;
+
+  --amber: #e8a33d;
+  --amber-deep: #8a5f1c;
+  --alarm: #e02a28;
+  --alarm-deep: #5c0f0e;
+  --clear: #4fbd8b;
+
+  --rail: 1px solid var(--steel-700);
+  --radius: 3px;
+
+  --ui: var(--font-archivo), system-ui, sans-serif;
+  --mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--steel-950);
+  color: var(--mist);
+  font-family: var(--ui);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+
+/* --- chassis ------------------------------------------------------------- */
+
+.console {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  border-left: var(--rail);
+  border-right: var(--rail);
+  background: var(--steel-900);
+}
+
+.strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.75rem 1.25rem;
+  border-bottom: var(--rail);
+  background: var(--steel-850);
+}
+
+.strip-title {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.strip-title span {
+  color: var(--mist-faint);
+  font-weight: 400;
+}
+
+.strip-meta {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  color: var(--mist-dim);
+}
+
+.lamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.lamp::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--steel-600);
+  box-shadow: 0 0 0 2px var(--steel-800);
+}
+
+.lamp[data-on="true"]::before {
+  background: var(--clear);
+  box-shadow: 0 0 8px var(--clear);
+}
+
+.lamp[data-on="false"]::before {
+  background: var(--alarm);
+  box-shadow: 0 0 8px var(--alarm);
+}
+
+/* --- main split ---------------------------------------------------------- */
+
+.deck {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  flex: 1;
+}
+
+.stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  background: var(--steel-950);
+  border-right: var(--rail);
+}
+
+.frame {
+  position: relative;
+  width: 100%;
+  max-width: 620px;
+  aspect-ratio: 4 / 3;
+  background: #05080a;
+  border: 2px solid var(--steel-700);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.frame[data-state="armed"] {
+  border-color: var(--amber-deep);
+}
+
+.frame[data-state="alarm"] {
+  border-color: var(--alarm);
+  box-shadow: 0 0 0 1px var(--alarm), 0 0 44px -6px var(--alarm);
+  animation: throb 0.9s ease-in-out infinite;
+}
+
+@keyframes throb {
+  50% {
+    box-shadow: 0 0 0 1px var(--alarm), 0 0 12px -4px var(--alarm);
+  }
+}
+
+.feed {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.feed[data-mirror="true"] {
+  transform: scaleX(-1);
+}
+
+/* The square the model actually sees, drawn over the 4:3 feed. */
+.crop-guide {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  aspect-ratio: 1;
+  height: 100%;
+  border: 1px dashed rgba(201, 213, 223, 0.22);
+  pointer-events: none;
+}
+
+.stage-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 2rem;
+  text-align: center;
+  color: var(--mist-faint);
+}
+
+.stage-empty strong {
+  color: var(--mist-dim);
+  font-weight: 500;
+}
+
+/* The one loud moment in the whole interface. */
+.takeover {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 1rem 1.25rem;
+  background: linear-gradient(to top, rgba(92, 15, 14, 0.97), rgba(92, 15, 14, 0.82));
+  border-top: 2px solid var(--alarm);
+}
+
+.takeover-head {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #ffe9e8;
+}
+
+.takeover-sub {
+  display: block;
+  margin-top: 0.125rem;
+  color: #f3b8b6;
+}
+
+/* --- instrument rail ----------------------------------------------------- */
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.bay {
+  padding: 1.125rem 1.25rem;
+  border-bottom: var(--rail);
+}
+
+.bay-label {
+  margin: 0 0 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--mist-dim);
+}
+
+.state {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--steel-700);
+  border-radius: var(--radius);
+  background: var(--steel-850);
+}
+
+.state-name {
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.state-note {
+  font-size: 0.875rem;
+  color: var(--mist-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.state[data-state="idle"] .state-name {
+  color: var(--mist-faint);
+}
+
+.state[data-state="armed"] {
+  border-color: var(--amber-deep);
+}
+
+.state[data-state="armed"] .state-name {
+  color: var(--amber);
+}
+
+.state[data-state="alarm"] {
+  border-color: var(--alarm);
+  background: var(--alarm-deep);
+}
+
+.state[data-state="alarm"] .state-name {
+  color: #ffd9d8;
+}
+
+.state[data-state="alarm"] .state-note {
+  color: #f3b8b6;
+}
+
+/* class readouts */
+
+.meter {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.375rem 0.75rem;
+  margin-bottom: 0.875rem;
+  font-size: 0.875rem;
+}
+
+.meter:last-of-type {
+  margin-bottom: 0;
+}
+
+.meter-value {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--mist-dim);
+}
+
+.meter-track {
+  grid-column: 1 / -1;
+  height: 6px;
+  background: var(--steel-800);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.meter-fill {
+  height: 100%;
+  background: var(--steel-600);
+  transition: width 120ms linear;
+}
+
+.meter[data-role="sos"] .meter-fill {
+  background: var(--alarm);
+}
+
+.meter[data-role="clear"] .meter-fill {
+  background: var(--clear);
+}
+
+.meter-hold {
+  grid-column: 1 / -1;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--mist-faint);
+}
+
+/* controls */
+
+.btn {
+  width: 100%;
+  padding: 0.6875rem 1rem;
+  border: 1px solid var(--steel-600);
+  border-radius: var(--radius);
+  background: var(--steel-800);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--steel-700);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn[data-variant="primary"] {
+  border-color: var(--amber);
+  background: var(--amber);
+  color: #231703;
+}
+
+.btn[data-variant="primary"]:hover:not(:disabled) {
+  background: #f2b452;
+}
+
+.field {
+  margin-top: 1rem;
+}
+
+.field-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.field-head output {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--mist-dim);
+}
+
+.field input[type="range"] {
+  width: 100%;
+  margin-top: 0.375rem;
+  accent-color: var(--amber);
+}
+
+.field-hint {
+  margin: 0.25rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--mist-faint);
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.toggle input {
+  accent-color: var(--amber);
+}
+
+/* --- log ----------------------------------------------------------------- */
+
+.log {
+  border-top: var(--rail);
+  background: var(--steel-850);
+}
+
+.log-head {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.625rem 1.25rem;
+  border-bottom: var(--rail);
+  font-size: 0.875rem;
+  color: var(--mist-dim);
+}
+
+.log-body {
+  max-height: 168px;
+  overflow-y: auto;
+  padding: 0.5rem 0;
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+}
+
+.log-row {
+  display: grid;
+  grid-template-columns: 5.5rem auto;
+  gap: 1rem;
+  padding: 0.1875rem 1.25rem;
+}
+
+.log-row time {
+  color: var(--mist-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.log-row[data-kind="alarm"] span {
+  color: #f78a88;
+}
+
+.log-row[data-kind="clear"] span {
+  color: var(--clear);
+}
+
+.log-row[data-kind="error"] span {
+  color: var(--amber);
+}
+
+.log-empty {
+  padding: 0.75rem 1.25rem;
+  font-family: var(--ui);
+  color: var(--mist-faint);
+}
+
+/* --- notices ------------------------------------------------------------- */
+
+.notice {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 0.75rem 1.25rem;
+  border-bottom: var(--rail);
+  background: #2a2010;
+  color: #f0cf9a;
+  font-size: 0.875rem;
+}
+
+.notice code {
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  color: #ffdfae;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --- responsive ---------------------------------------------------------- */
+
+@media (max-width: 880px) {
+  .deck {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stage {
+    border-right: 0;
+    border-bottom: var(--rail);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame[data-state="alarm"] {
+    animation: none;
+  }
+
+  .meter-fill {
+    transition: none;
+  }
+}
