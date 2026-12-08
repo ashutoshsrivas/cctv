@@ -16,6 +16,7 @@ from __future__ import annotations
 import base64
 import binascii
 import io
+import os
 import re
 import time
 from contextlib import asynccontextmanager
@@ -152,4 +153,5 @@ async def predict_file(file: UploadFile = File(...)) -> Prediction:
 if __name__ == "__main__":
     import uvicorn
 
-    uvicorn.run(app, host="127.0.0.1", port=8000)
+    # The launcher picks a free port and passes it in; 8000 is the default.
+    uvicorn.run(app, host="127.0.0.1", port=int(os.environ.get("PORT", "8000")))

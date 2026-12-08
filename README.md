@@ -5,20 +5,49 @@ When it sees one it sounds a buzzer, and the buzzer keeps sounding until the
 camera sees a **thumbs up**.
 
 ```
-converted_keras/   your exported model (keras_model.h5 + labels.txt)
-backend/           Python + FastAPI inference server
-web/               Next.js app: webcam capture, buzzer, console UI
-run.sh             starts both
+Start Distress Watch.command   double-click this
+converted_keras/               your exported model (keras_model.h5 + labels.txt)
+backend/                       Python + FastAPI inference server
+web/                           Next.js app: webcam capture, buzzer, console UI
+run.sh                         starts both, for the terminal
+logs/                          launcher logs (ignored by git)
 ```
 
 ## Run it
+
+Double-click **Start Distress Watch.command** in Finder.
+
+A Terminal window opens and reports what it is doing. On a machine that has
+never run this before it installs everything first, which takes a few minutes;
+after that it starts in a few seconds. When the app is ready it opens in your
+browser on its own. Click **Start monitoring** and allow the camera.
+
+Keep that Terminal window open while you use the app. Press Ctrl-C, or close
+the window, to stop both servers.
+
+The launcher:
+
+- finds a Python between 3.9 and 3.13, installing one with Homebrew if there
+  is none, and does the same for Node.js 20+
+- creates `backend/.venv` and installs the Python packages, redoing this only
+  when `requirements.txt` changes
+- installs the web packages when `package-lock.json` is newer than them
+- rebuilds the app when something under `web/app` has changed
+- picks free ports, so it never disturbs anything already using 3000 or 8000,
+  and tells you which ports it chose
+- reopens the existing window's app if you double-click it twice
+
+If something goes wrong, the Terminal window stays open with the error, and
+the full output is in `logs/backend.log` and `logs/web.log`.
+
+### From the terminal instead
 
 ```bash
 ./run.sh
 ```
 
-Then open <http://localhost:3000> and click **Start monitoring**. The browser
-will ask for camera access.
+Then open <http://localhost:3000>. Unlike the launcher, this uses fixed ports
+and the development server.
 
 To run the two halves separately:
 
